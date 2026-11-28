@@ -167,7 +167,7 @@ export function Home() {
         <AnimatePresence>{!online && <OfflineBanner onRetry={() => { setRefresh(r => r + 1); nav.toast('Still offline. We’ll refresh when you’re back.', { icon: 'info', aboveTabs: true }) }} />}</AnimatePresence>
         <Stagger className="pad" key={refresh}>
           <Item><p className="body-m muted">{greeting()}</p></Item>
-          <Item><h1 className="display-l" style={{ fontSize: 26 }}>What’s happening around you?</h1></Item>
+          <Item><h1 className="display-l" style={{ fontSize: 'min(23px, calc((100cqi - 40px) / 14.4))', letterSpacing: -0.6, whiteSpace: 'nowrap' }}>What’s happening around you?</h1></Item>
           <Item className="mt16">
             <div className="card row" style={{ padding: '0 8px 0 16px', height: 52, borderRadius: 16, gap: 10 }}>
               <Search size={18} className="muted" />

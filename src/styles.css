@@ -82,6 +82,7 @@ img { display: block; }
   overflow: hidden;
   box-shadow: 0 0 0 10px #17171a, 0 0 0 11px #3a3a40, 0 40px 80px -20px rgba(23, 23, 26, 0.45);
   isolation: isolate;
+  container-type: inline-size;
   zoom: var(--fit, 1);
 }
 @media (max-width: 520px) {
