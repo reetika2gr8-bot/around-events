@@ -221,7 +221,7 @@ function Outcome({ hero, title, body, children, primary, secondary, confetti }: 
 function EventSummary({ e, badge }: { e: EventItem; badge: React.ReactNode }) {
   return (
     <div className="card p mt24">
-      <div className="row between"><span className="title-card">{e.title}</span>{badge}</div>
+      <div className="row between" style={{ gap: 8, flexWrap: 'nowrap' }}><span className="title-card" style={{ fontSize: 15.5, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{e.title}</span><span style={{ flexShrink: 0, whiteSpace: 'nowrap', display: 'inline-flex', fontSize: 12 }}>{badge}</span></div>
       <div className="col gap8 mt12 body-m">
         <div className="row" style={{ gap: 10 }}><Calendar size={16} className="muted" /> {fmtDateShort(e.date)} · {fmtTime(e.start).replace(' PM', '')} – {fmtTime(e.end)}</div>
         <div className="row" style={{ gap: 10 }}><MapPin size={16} className="muted" /> {e.area}{e.venueType === 'home' ? ' · full address unlocks 24 hrs before' : `, ${e.city}`}</div>
