@@ -1,6 +1,6 @@
 // Seed data mirrors the content used across the Figma flows (Guwahati · Six Mile).
 
-export type CategoryKey = 'food' | 'arts' | 'outdoors' | 'fitness' | 'games' | 'workshops' | 'music' | 'books'
+export type CategoryKey = 'food' | 'arts' | 'outdoors' | 'fitness' | 'games' | 'workshops' | 'music' | 'books' | 'other'
 
 export const CATEGORIES: { key: CategoryKey; label: string; hint: string; chip: string }[] = [
   { key: 'food', label: 'Food & coffee', hint: 'Brunch, chai meets', chip: 'Food & coffee' },
@@ -11,6 +11,7 @@ export const CATEGORIES: { key: CategoryKey; label: string; hint: string; chip: 
   { key: 'workshops', label: 'Workshops', hint: 'Skills, talks, languages', chip: 'Workshops' },
   { key: 'music', label: 'Music', hint: 'Jams, open mics', chip: 'Music' },
   { key: 'books', label: 'Books & talks', hint: 'Book clubs, AMAs', chip: 'Books' },
+  { key: 'other', label: 'Others', hint: 'Something else? Name it yourself', chip: 'Others' },
 ]
 
 export const categoryLabel = (k: CategoryKey) => CATEGORIES.find(c => c.key === k)?.label ?? k
@@ -52,6 +53,7 @@ export type EventItem = {
   id: string
   title: string
   category: CategoryKey
+  categoryName?: string // host-written label when category is 'other'
   cover: string
   tags: string[]
   date: string // YYYY-MM-DD

@@ -1,5 +1,6 @@
 import { AnimatePresence, animate, motion, useMotionValue, useTransform, type HTMLMotionProps } from 'framer-motion'
 import {
+  Sparkles,
   ArrowLeft, Check, Coffee, Dices, Dumbbell, MountainSnow, Palette, Presentation, Utensils, X, Music, BookOpen,
 } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
@@ -28,6 +29,7 @@ const COVER_ART: Record<string, { from: string; to: string; ink: string; Icon: t
   workshop: { from: '#dcdcf7', to: '#8f8fe0', ink: '#2f2f8a', Icon: Presentation },
   music: { from: '#f5d2e3', to: '#d97aa8', ink: '#5c1c3d', Icon: Music },
   books: { from: '#e6e1d6', to: '#b9ab8e', ink: '#4a3f28', Icon: BookOpen },
+  other: { from: '#ffe7d4', to: '#ffb27a', ink: '#7a2e05', Icon: Sparkles },
 }
 
 export function Cover({ kind, className, style, rounded, children }: { kind: string; className?: string; style?: React.CSSProperties; rounded?: number; children?: ReactNode }) {

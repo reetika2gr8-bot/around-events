@@ -83,7 +83,7 @@ export function EventRow({ e, onClick }: { e: EventItem; onClick: () => void }) 
     <Pressable className="card row" style={{ padding: 12, gap: 14, borderRadius: 20 }} onClick={onClick}>
       <Cover kind={e.cover} rounded={14} style={{ width: 76, height: 76, flexShrink: 0 }} />
       <div className="grow">
-        <div className="overline" style={{ color: catColor }}>{e.audience === 'women' ? 'Women only · ' : ''}{categoryLabel(e.category)} · {e.distanceKm} km</div>
+        <div className="overline" style={{ color: catColor }}>{e.audience === 'women' ? 'Women only · ' : ''}{e.categoryName ?? categoryLabel(e.category)} · {e.distanceKm} km</div>
         <div className="row between mt4" style={{ alignItems: 'flex-start' }}>
           <h3 className="title-card" style={{ lineHeight: '20px' }}>{e.title}</h3>
           <span className="title-card" style={{ fontSize: 15, flexShrink: 0 }}>{priceLabel(e.price)}</span>

@@ -25,6 +25,7 @@ export type User = {
 
 export type Draft = {
   category?: CategoryKey
+  categoryName?: string
   title: string
   description: string
   whatToDo: string
@@ -171,8 +172,8 @@ function useStoreImpl() {
       const d = s.draft
       const id = s.hostedId && s.events.some(e => e.id === s.hostedId && e.status !== 'cancelled' && e.status !== 'completed') ? s.hostedId : nid('ev')
       const ev: EventItem = {
-        id, title: d.title || 'Untitled gathering', category: d.category ?? 'games', cover: coverFor(d.category),
-        tags: [labelFor(d.category), 'Beginner friendly'],
+        id, title: d.title || 'Untitled gathering', category: d.category ?? 'games', categoryName: d.category === 'other' ? d.categoryName?.trim() : undefined, cover: coverFor(d.category),
+        tags: [d.category === 'other' ? (d.categoryName?.trim() || 'Others') : labelFor(d.category), 'Beginner friendly'],
         date: d.date, start: d.start, end: d.end, area: s.user.area || 'Six Mile', city: s.user.city || 'Guwahati', distanceKm: 0,
         venueType: d.venueType, venueName: d.venueType === 'home' ? `${s.user.name || 'Your'}'s place` : d.venueType === 'online' ? 'Video call' : 'Venue',
         address: d.venueType === 'home' ? 'House 14, Lakhimi Nagar, Six Mile' : `${s.user.area}, ${s.user.city}`,
@@ -242,8 +243,8 @@ function useStoreImpl() {
   return { s, event, ...actions }
 }
 
-const coverFor = (c?: CategoryKey) => ({ food: 'food', arts: 'sketch', outdoors: 'outdoors', fitness: 'badminton', games: 'games', workshops: 'workshop', music: 'workshop', books: 'workshop' } as const)[c ?? 'games']
-const labelFor = (c?: CategoryKey) => ({ food: 'Food & coffee', arts: 'Arts & crafts', outdoors: 'Outdoors', fitness: 'Fitness', games: 'Games & Social', workshops: 'Workshops', music: 'Music', books: 'Books & talks' } as const)[c ?? 'games']
+const coverFor = (c?: CategoryKey) => ({ food: 'food', arts: 'sketch', outdoors: 'outdoors', fitness: 'badminton', games: 'games', workshops: 'workshop', music: 'workshop', books: 'workshop', other: 'other' } as const)[c ?? 'games']
+const labelFor = (c?: CategoryKey) => ({ food: 'Food & coffee', arts: 'Arts & crafts', outdoors: 'Outdoors', fitness: 'Fitness', games: 'Games & Social', workshops: 'Workshops', music: 'Music', books: 'Books & talks', other: 'Others' } as const)[c ?? 'games']
 
 export function StoreProvider({ children }: { children: ReactNode }) {
   const v = useStoreImpl()

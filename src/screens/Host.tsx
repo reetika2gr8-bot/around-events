@@ -54,11 +54,13 @@ export function StartHosting() {
 }
 
 // ───────────────────────── H02 Choose type ─────────────────────────
-const TYPE_COVER: Record<string, string> = { food: 'food', arts: 'pottery', outdoors: 'outdoors', fitness: 'badminton', games: 'games', workshops: 'workshop', music: 'music', books: 'books' }
+const TYPE_COVER: Record<string, string> = { food: 'food', arts: 'pottery', outdoors: 'outdoors', fitness: 'badminton', games: 'games', workshops: 'workshop', music: 'music', books: 'books', other: 'other' }
 export function HostType() {
   const nav = useNav()
   const { s, updateDraft } = useStore()
   const [sel, setSel] = useState<CategoryKey | undefined>(s.draft.category)
+  const [custom, setCustom] = useState(s.draft.categoryName ?? '')
+  const ok = !!sel && (sel !== 'other' || custom.trim().length >= 3)
   return (
     <div className="screen">
       <div className="top-gap" />
@@ -67,7 +69,7 @@ export function HostType() {
         <h1 className="display-l mt8">What would you like to host?</h1>
         <p className="body-m muted mt8">Pick one main category. You can add details next.</p>
         <Stagger className="mt16" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }} gap={0.04}>
-          {CATEGORIES.map(c => {
+          {CATEGORIES.filter(c => c.key !== 'other').map(c => {
             const on = sel === c.key
             return (
               <Item key={c.key}>
@@ -81,9 +83,26 @@ export function HostType() {
             )
           })}
         </Stagger>
+        <motion.button onClick={() => setSel('other')} whileTap={{ scale: 0.98 }} className="card row mt12" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35 }}
+          style={{ width: '100%', textAlign: 'left', gap: 12, padding: 10, border: `2px solid ${sel === 'other' ? 'var(--orange-500)' : 'transparent'}`, boxShadow: sel === 'other' ? '0 0 0 4px rgba(255,107,0,.12)' : undefined, transition: 'border-color .18s, box-shadow .18s' }}>
+          <Cover kind="other" rounded={12} style={{ width: 56, height: 56, flexShrink: 0 }} />
+          <div className="grow"><div className="strong" style={{ fontSize: 14 }}>Others</div><div className="caption muted">Something else? Name it yourself</div></div>
+          <AnimatePresence>{sel === 'other' && <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0 }} transition={SPRING} style={{ width: 26, height: 26, borderRadius: '50%', background: 'var(--orange-500)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}><Check size={15} strokeWidth={3} /></motion.span>}</AnimatePresence>
+        </motion.button>
+        <AnimatePresence initial={false}>
+          {sel === 'other' && (
+            <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.28, ease: EASE_OUT }} style={{ overflow: 'hidden' }}>
+              <p className="field-label mt16">What kind of event is it?</p>
+              <label className={`input ${custom ? 'focus' : ''}`}>
+                <input autoFocus placeholder="e.g. Photography walk, Plant swap" value={custom} maxLength={30} onChange={e => setCustom(e.target.value)} aria-label="Event type" />
+              </label>
+              <p className="helper">Guests will see this as the event's category.</p>
+            </motion.div>
+          )}
+        </AnimatePresence>
         <div style={{ height: 20 }} />
       </div>
-      <Footer><Button className={sel ? '' : 'disabled'} onClick={() => { if (!sel) return; updateDraft({ category: sel }); nav.go('hostDetails') }}>Continue</Button></Footer>
+      <Footer><Button className={ok ? '' : 'disabled'} onClick={() => { if (!ok || !sel) return; updateDraft({ category: sel, categoryName: sel === 'other' ? custom.trim() : undefined }); nav.go('hostDetails') }}>Continue</Button></Footer>
     </div>
   )
 }
@@ -401,7 +420,7 @@ export function HostPreview() {
             <div style={{ padding: '14px 0' }}>
               <div className="row between"><span className="caption faint strong">Basics</span><button className="text-btn" style={{ fontSize: 13 }} onClick={() => nav.backTo('hostDetails')}><Pencil size={13} /> Edit</button></div>
               <h2 className="title-section mt4" style={{ fontFamily: 'var(--font-display)', fontWeight: 700 }}>{d.title}</h2>
-              <div className="caption strong mt4">{CATEGORIES.find(c => c.key === d.category)?.label} · Beginner friendly</div>
+              <div className="caption strong mt4">{d.category === 'other' ? (d.categoryName || 'Others') : CATEGORIES.find(c => c.key === d.category)?.label} · Beginner friendly</div>
               <p className="body-m mt4">{d.description}</p>
             </div>
             <Section label="When" onEdit={() => nav.backTo('hostDate')}><span className="body-m">{fmtDateLong(d.date)} · {fmtTime(d.start)} – {fmtTime(d.end)}{d.repeat ? ' · weekly' : ''}</span></Section>
