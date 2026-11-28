@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import {
+  Bookmark,
   AlertTriangle, Bell, Calendar, CalendarPlus, Check, ChevronRight, Clock, Info, LayoutList, Lock, LogOut, MapPin, MessageSquare, Navigation, RefreshCw, RotateCcw, ScanFace, Share2, ShieldCheck, Star, User, UserRound, Users, WifiOff, X, XCircle, CircleSlash,
 } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
@@ -7,7 +8,7 @@ import { INTERESTS, PEOPLE, PLATFORM_FEE, daysFromToday, fmtDateLong, fmtDateSho
 import { EASE_OUT, useNav } from '../nav'
 import { useStore, type Join } from '../store'
 import { Avatar, BackButton, Button, CheckBox, Chip, Confetti, Cover, Footer, Header, HeroCheck, IconButton, Item, Pressable, Segmented, Sheet, SheetIcon, Stagger, Stepper, Toggle, useTimeout } from '../ui'
-import { Missing, MyAvatar, spotsLeft } from './Discover'
+import { EventRow, Missing, MyAvatar, spotsLeft } from './Discover'
 
 export const joinVariant = (e: EventItem) => (e.audience === 'women' ? 'women' : e.joinMode === 'approval' ? 'request' : e.price > 0 ? 'paid' : 'free')
 
@@ -636,6 +637,8 @@ export function Me() {
   const { s, reset, updateUser } = useStore()
   const [offline, setOffline] = useState(() => { try { return localStorage.getItem('around.offline') === '1' } catch { return false } })
   const hosting = s.hostedId && s.events.find(e => e.id === s.hostedId)
+  const [showSaved, setShowSaved] = useState(false)
+  const savedEvents = s.saved.map(id => s.events.find(e => e.id === id)).filter((e): e is NonNullable<typeof e> => !!e)
   const stats = useMemo(() => ({ going: Object.values(s.joins).filter(j => j.status === 'confirmed').length, hosted: s.events.filter(e => e.hostId === 'me').length, saved: s.saved.length }), [s])
   return (
     <div className="screen">
@@ -646,10 +649,28 @@ export function Me() {
           <div><h1 className="display-l">{s.user.name || 'Ananya'}</h1><div className="caption muted row mt4" style={{ gap: 4 }}><MapPin size={13} /> {s.user.area}, {s.user.city}</div></div>
         </div>
         <div className="row mt20" style={{ gap: 12 }}>
-          {[['Going', stats.going], ['Hosted', stats.hosted], ['Saved', stats.saved]].map(([l, v]) => (
-            <div key={l as string} className="card grow center" style={{ padding: 14 }}><div className="display-l" style={{ fontSize: 24 }}>{v}</div><div className="caption muted">{l}</div></div>
-          ))}
+          {[['Going', stats.going], ['Hosted', stats.hosted], ['Saved', stats.saved]].map(([l, v]) => {
+            const isSaved = l === 'Saved'
+            return (
+              <motion.button key={l as string} className="card grow center" whileTap={isSaved ? { scale: 0.96 } : undefined} onClick={isSaved ? () => setShowSaved(x => !x) : undefined}
+                style={{ padding: 14, cursor: isSaved ? 'pointer' : 'default', border: isSaved && showSaved ? '1.5px solid var(--orange-500)' : undefined }} aria-expanded={isSaved ? showSaved : undefined}>
+                <div className="display-l" style={{ fontSize: 24 }}>{v}</div><div className="caption muted row" style={{ gap: 4, justifyContent: 'center' }}>{isSaved && <Bookmark size={12} />}{l}</div>
+              </motion.button>
+            )
+          })}
         </div>
+        <AnimatePresence initial={false}>
+          {showSaved && (
+            <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.28 }} style={{ overflow: 'hidden' }}>
+              <p className="field-label mt20">Saved events</p>
+              {savedEvents.length ? (
+                <div className="col gap12">{savedEvents.map(e => <EventRow key={e.id} e={e} onClick={() => nav.go('event', { id: e.id })} />)}</div>
+              ) : (
+                <div className="card p body-m muted">Nothing saved yet. Tap the <Bookmark size={14} style={{ verticalAlign: -2 }} /> on any event to keep it here.</div>
+              )}
+            </motion.div>
+          )}
+        </AnimatePresence>
         <p className="field-label mt24">Interests</p>
         <div className="chips wrap">{INTERESTS.map(t => <Chip key={t} interest on={s.user.interests.includes(t)} onClick={() => updateUser({ interests: s.user.interests.includes(t) ? s.user.interests.filter(x => x !== t) : [...s.user.interests, t] })}>{t}</Chip>)}</div>
         <div className="card mt24">

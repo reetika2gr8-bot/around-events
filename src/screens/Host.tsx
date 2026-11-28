@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import {
-  AlertTriangle, ArrowLeft, ArrowRight, Building2, Calendar, Camera, Check, ChevronRight, Clock, Coffee, Globe, Heart, Home as HomeIcon, IndianRupee, Info, LayoutList, Lock, MapPin, MessageSquare, MoreHorizontal, Pencil, ScanFace, Share2, ShieldCheck, Trees, UserPlus, Users, X, Zap, Clock3, StickyNote, Ban,
+  AlertTriangle, ArrowLeft, ArrowRight, Bookmark, Building2, Calendar, Camera, Check, ChevronRight, Clock, Coffee, Globe, Heart, Home as HomeIcon, IndianRupee, Info, LayoutList, Lock, MapPin, MessageSquare, MoreHorizontal, Pencil, ScanFace, Share2, ShieldCheck, Trees, UserPlus, Users, X, Zap, Clock3, StickyNote, Ban,
 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { CATEGORIES, PEOPLE, PLATFORM_FEE, TODAY, fmtDateLong, fmtDateShort, fmtTime, fmtTimeShort, monthName, parseDate, priceLabel, type CategoryKey } from '../data'
@@ -532,7 +532,7 @@ export function Published({ id }: { id: string }) {
           <Item><p className="body-m muted mt8">Neighbours near {e.area} can now find and join it.</p></Item>
           <Item className="mt20">
             <motion.div className="card" style={{ overflow: 'hidden', textAlign: 'left' }} initial={{ rotate: -2, y: 20 }} animate={{ rotate: 0, y: 0 }} transition={{ delay: 0.6, ...SPRING }}>
-              <Cover kind={e.cover} style={{ height: 130 }}><span className="icon-btn glass" style={{ position: 'absolute', top: 10, left: 10, width: 34, height: 34 }}><Heart size={16} /></span></Cover>
+              <Cover kind={e.cover} style={{ height: 130 }}><span className="icon-btn glass" style={{ position: 'absolute', top: 10, right: 10, width: 34, height: 34 }}><Bookmark size={16} /></span></Cover>
               <div style={{ padding: 14 }}>
                 <div className="title-card">{e.title}</div>
                 <div className="caption muted row mt8" style={{ gap: 6 }}><Calendar size={13} /> {fmtDateShort(e.date)} · {fmtTime(e.start)}</div>

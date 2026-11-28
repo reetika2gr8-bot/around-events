@@ -35,16 +35,16 @@ function OfflineBanner({ onRetry }: { onRetry: () => void }) {
   )
 }
 
-// ───────────────────────── Heart (save) ─────────────────────────
+// ───────────────────────── Save (bookmark) ─────────────────────────
 export function SaveHeart({ id, size = 36 }: { id: string; size?: number }) {
   const { s, toggleSaved } = useStore()
   const nav = useNav()
   const on = s.saved.includes(id)
   return (
     <motion.button aria-label={on ? 'Unsave' : 'Save'} className="icon-btn glass" style={{ width: size, height: size }}
-      onClick={e => { e.stopPropagation(); toggleSaved(id); if (!on) nav.toast('Saved for later', { icon: 'check' }) }} whileTap={{ scale: 0.8 }}>
+      onClick={e => { e.stopPropagation(); toggleSaved(id); if (!on) nav.toast('Saved to your profile', { icon: 'check' }) }} whileTap={{ scale: 0.8 }}>
       <motion.span key={String(on)} initial={{ scale: on ? 0.4 : 1 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 600, damping: 12 }} style={{ display: 'inline-flex' }}>
-        <Heart size={18} fill={on ? 'var(--orange-500)' : 'none'} color={on ? 'var(--orange-500)' : 'currentColor'} />
+        <Bookmark size={18} fill={on ? 'var(--orange-500)' : 'none'} color={on ? 'var(--orange-500)' : 'currentColor'} />
       </motion.span>
       {on && <motion.span style={{ position: 'absolute', inset: 0, borderRadius: '50%', border: '2px solid var(--orange-400)' }} initial={{ scale: 0.6, opacity: 1 }} animate={{ scale: 1.6, opacity: 0 }} transition={{ duration: 0.5 }} />}
     </motion.button>
@@ -58,7 +58,7 @@ export function EventCard({ e, width = 300, onClick }: { e: EventItem; width?: n
   return (
     <Pressable className="card" style={{ width, flexShrink: 0, overflow: 'hidden', borderRadius: 24 }} onClick={onClick}>
       <Cover kind={e.cover} style={{ height: 150 }}>
-        <div style={{ position: 'absolute', top: 10, left: 10 }}><SaveHeart id={e.id} /></div>
+        <div style={{ position: 'absolute', top: 10, right: 10 }}><SaveHeart id={e.id} /></div>
         {e.audience === 'women' && <span className="badge glass" style={{ position: 'absolute', left: 10, bottom: 10, color: 'var(--orange-600)' }}><ShieldCheck size={13} /> Women only</span>}
         {left <= 2 && left > 0 && <span className="badge glass" style={{ position: 'absolute', right: 10, bottom: 10, color: 'var(--danger)' }}>{left} spots left</span>}
         {left === 0 && <span className="badge glass" style={{ position: 'absolute', right: 10, bottom: 10 }}>Full · waitlist open</span>}
