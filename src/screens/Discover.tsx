@@ -2,8 +2,10 @@ import { AnimatePresence, motion, useMotionValueEvent, useScroll, useTransform }
 import {
   Bell, Bookmark, Calendar, ChevronDown, ChevronRight, Coffee, Heart, LayoutList, Lock, Map as MapIcon, MapPin, Search, Share2, ShieldCheck, SlidersHorizontal, Sparkles, Users, WifiOff, X, Home as HomeIcon, 
 } from 'lucide-react'
+import { Check, BookOpen, Briefcase, Camera, Dices, Dumbbell, Gamepad2, Globe, HeartHandshake, Landmark, Mountain, Music, Palette, PawPrint, Plane, Sprout, Volleyball, Wrench } from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { CATEGORIES, PEOPLE, categoryLabel, durationHrs, fmtDateLong, fmtDateShort, fmtTime, fmtTimeShort, priceLabel, type EventItem } from '../data'
+import { CATEGORIES, PEOPLE, categoryLabel, durationHrs, fmtDateLong, fmtDateShort, fmtTime, fmtTimeShort, priceLabel, type CategoryKey, type EventItem } from '../data'
 import { EASE_OUT, SPRING, useNav } from '../nav'
 import { useStore } from '../store'
 import { Avatar, AvatarStack, BackButton, Button, Chip, Cover, CountUp, Footer, IconButton, Item, Pressable, Segmented, Sheet, SheetIcon, Stagger } from '../ui'
@@ -138,13 +140,21 @@ export function Home() {
   const online = useOnline()
   const [cat, setCat] = useState('all')
   const [filters, setFilters] = useState(false)
-  const [interest, setInterest] = useState<string | null>(null)
+  const { updateUser } = useStore()
+  const [into, setInto] = useState(false)
   const unread = s.notifications.filter(n => n.audience === 'guest' && !n.read).length
   const list = s.events.filter(e => e.hostId !== 'me' && e.status !== 'cancelled' && (cat === 'all' || e.category === cat))
   // Sunday Sketch & Coffee is the featured card and always leads the carousel.
   const FEATURED = 'sunday-sketch'
   const nearest = [...list].sort((a, b) => Number(b.id === FEATURED) - Number(a.id === FEATURED) || a.distanceKm - b.distanceKm)
-  const forYou = s.events.filter(e => e.hostId !== 'me' && (interest ? matchesInterest(e, interest) : true)).slice(0, 3)
+  const picks = s.user.feedInterests ?? []
+  const forYou = pickedFor(s.events.filter(e => e.hostId !== 'me' && e.status !== 'cancelled'), picks)
+  const popular = [...s.events].filter(e => e.hostId !== 'me' && e.status !== 'cancelled').sort((a, b) => b.going.length - a.going.length).slice(0, 4)
+  const applyFeed = (sel: string[]) => {
+    updateUser({ feedInterests: sel, feedDismissed: false })
+    setInto(false)
+    window.setTimeout(() => nav.toast('Feed updated for you', { icon: 'check', aboveTabs: true }), 380)
+  }
   const [refresh, setRefresh] = useState(0)
 
   return (
@@ -198,26 +208,59 @@ export function Home() {
         </div>
 
         <div className="pad mt8">
-          <h2 className="title-section">Picked for your interests</h2>
-          <div className="chips mt12">
-            {s.user.interests.concat(['Trivia', 'Walks']).map(t => <Chip key={t} interest on={interest === t} onClick={() => setInterest(interest === t ? null : t)}>{t}</Chip>)}
-          </div>
-          <motion.div layout className="col gap12 mt16">
-            <AnimatePresence mode="popLayout">
-              {forYou.map(e => <motion.div key={e.id} layout initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}><EventRow e={e} onClick={() => nav.go('event', { id: e.id })} /></motion.div>)}
-            </AnimatePresence>
-          </motion.div>
+          <AnimatePresence mode="wait" initial={false}>
+            {picks.length > 0 ? (
+              <motion.div key="picked" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.3, ease: EASE_OUT }}>
+                <div className="row between">
+                  <h2 className="title-section">Picked for you</h2>
+                  <button className="text-btn" onClick={() => setInto(true)}>Edit</button>
+                </div>
+                <p className="caption muted mt4">Because you like {becauseText(picks)}</p>
+                <div className="col gap12 mt12">
+                  {forYou.map((e, i) => (
+                    <motion.div key={e.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.08 + i * 0.06, duration: 0.3, ease: EASE_OUT }}>
+                      <EventRow e={e} onClick={() => nav.go('event', { id: e.id })} />
+                    </motion.div>
+                  ))}
+                </div>
+              </motion.div>
+            ) : !s.user.feedDismissed ? (
+              <motion.div key="cta" exit={{ opacity: 0, height: 0, marginBottom: 0 }} transition={{ duration: 0.25 }}>
+                <div className="card row" style={{ padding: '0 8px 0 16px', height: 56, borderRadius: 16, gap: 12 }}>
+                  <button className="row grow" style={{ gap: 12, height: '100%', textAlign: 'left' }} onClick={() => setInto(true)}>
+                    <SlidersHorizontal size={18} color="var(--orange-600)" />
+                    <span className="grow strong" style={{ fontSize: 15 }}>Personalise your feed</span>
+                    <ChevronRight size={18} className="muted" />
+                  </button>
+                  <IconButton label="Dismiss" onClick={() => updateUser({ feedDismissed: true })}><X size={16} className="muted" /></IconButton>
+                </div>
+              </motion.div>
+            ) : null}
+          </AnimatePresence>
+        </div>
+        <div className="pad mt24">
+          <Pressable className="row" style={{ background: 'linear-gradient(120deg, #fff1e4, #ffe0c7)', borderRadius: 20, padding: 16, gap: 14, alignItems: 'center' }} onClick={() => nav.go('startHosting', {}, 'push')}>
+            <div className="grow">
+              <div className="overline" style={{ color: 'var(--orange-600)', textTransform: 'none', letterSpacing: 0 }}>Host in your neighbourhood</div>
+              <div className="title-card mt4" style={{ fontSize: 17, lineHeight: '22px' }}>Got a hobby? Bring people together.</div>
+              <div className="row mt8 strong" style={{ gap: 4, color: 'var(--orange-600)', fontSize: 14 }}>Host an event <motion.span animate={{ x: [0, 4, 0] }} transition={{ duration: 1.6, repeat: Infinity, repeatDelay: 1.2 }} style={{ display: 'inline-flex' }}><ChevronRight size={16} /></motion.span></div>
+            </div>
+            <Cover kind="pottery" rounded={14} style={{ width: 76, height: 76, flexShrink: 0 }} />
+          </Pressable>
         </div>
 
         <div className="pad mt24">
-          <Pressable className="row" style={{ background: 'linear-gradient(120deg, #fff1e4, #ffe0c7)', borderRadius: 20, padding: 16, gap: 14 }} onClick={() => nav.go('startHosting', {}, 'push')}>
-            <motion.span animate={{ rotate: [0, 12, -8, 0] }} transition={{ duration: 2.4, repeat: Infinity, repeatDelay: 2 }} className="avatar" style={{ background: '#fff', color: 'var(--orange-600)' }}><Sparkles size={18} /></motion.span>
-            <div className="grow"><div className="title-card">Host something small</div><div className="caption muted">Board games, a walk, a chai meet. Set up in minutes.</div></div>
-            <ChevronRight size={18} className="muted" />
-          </Pressable>
+          <div className="row between">
+            <h2 className="title-section">Popular in your neighbourhood</h2>
+            <button className="text-btn" onClick={() => nav.reset('explore', {}, 'fade')}>See all</button>
+          </div>
+          <div className="col gap12 mt12">
+            {popular.map(e => <EventRow key={e.id} e={e} onClick={() => nav.go('event', { id: e.id })} />)}
+          </div>
         </div>
         <div className="tab-spacer" />
       </div>
+      <InterestsSheet open={into} initial={picks} onClose={() => setInto(false)} onApply={applyFeed} />
       <FiltersSheet open={filters} onClose={() => setFilters(false)} onApply={() => { setFilters(false); nav.reset('explore', { filtered: true }, 'fade') }} />
     </div>
   )
@@ -234,10 +277,90 @@ export function MyAvatar({ size = 40 }: { size?: number }) {
   )
 }
 
-const matchesInterest = (e: EventItem, t: string) => {
-  const m: Record<string, string[]> = { 'Board games': ['games'], Chai: ['games', 'food'], Sketching: ['arts'], Badminton: ['fitness'], Trivia: ['games', 'workshops'], Walks: ['outdoors'], Pottery: ['arts'], Brunch: ['food'] }
-  return (m[t] ?? []).includes(e.category)
+// ───────────────────────── Personalised feed ─────────────────────────
+const FEED_INTERESTS: { label: string; short: string; Icon: LucideIcon; cats: CategoryKey[] }[] = [
+  { label: 'Board games', short: 'board games', Icon: Dices, cats: ['games'] },
+  { label: 'Art & creativity', short: 'art', Icon: Palette, cats: ['arts'] },
+  { label: 'Food & coffee', short: 'food', Icon: Coffee, cats: ['food'] },
+  { label: 'Outdoors', short: 'the outdoors', Icon: Mountain, cats: ['outdoors'] },
+  { label: 'Music', short: 'music', Icon: Music, cats: ['music'] },
+  { label: 'Fitness', short: 'fitness', Icon: Dumbbell, cats: ['fitness'] },
+  { label: 'Books & reading', short: 'books', Icon: BookOpen, cats: ['books'] },
+  { label: 'Photography', short: 'photography', Icon: Camera, cats: ['arts', 'outdoors'] },
+  { label: 'Travel', short: 'travel', Icon: Plane, cats: ['outdoors'] },
+  { label: 'Gaming', short: 'gaming', Icon: Gamepad2, cats: ['games'] },
+  { label: 'Sports', short: 'sports', Icon: Volleyball, cats: ['fitness'] },
+  { label: 'Pets', short: 'pets', Icon: PawPrint, cats: ['outdoors'] },
+  { label: 'Gardening', short: 'gardening', Icon: Sprout, cats: ['outdoors'] },
+  { label: 'Languages', short: 'languages', Icon: Globe, cats: ['workshops'] },
+  { label: 'Heritage walks', short: 'heritage walks', Icon: Landmark, cats: ['outdoors'] },
+  { label: 'Volunteering', short: 'volunteering', Icon: HeartHandshake, cats: ['workshops'] },
+  { label: 'Networking', short: 'networking', Icon: Briefcase, cats: ['workshops'] },
+  { label: 'DIY & making', short: 'DIY', Icon: Wrench, cats: ['arts', 'workshops'] },
+]
+
+function becauseText(picks: string[]) {
+  const names = picks.map(p => FEED_INTERESTS.find(f => f.label === p)?.short ?? p.toLowerCase())
+  if (names.length === 1) return names[0]
+  if (names.length === 2) return `${names[0]} and ${names[1]}`
+  return `${names[0]}, ${names[1]} and more`
 }
+
+// Rank events by how many picked interests they match, then by distance.
+function pickedFor(events: EventItem[], picks: string[]) {
+  const cats = (p: string) => FEED_INTERESTS.find(f => f.label === p)?.cats ?? []
+  const score = (e: EventItem) => picks.filter(p => cats(p).includes(e.category)).length
+  const ranked = events.map(e => ({ e, n: score(e) })).sort((a, b) => b.n - a.n || a.e.distanceKm - b.e.distanceKm)
+  const hits = ranked.filter(r => r.n > 0).map(r => r.e)
+  return (hits.length ? hits : ranked.map(r => r.e)).slice(0, 3)
+}
+
+function InterestsSheet({ open, initial, onClose, onApply }: { open: boolean; initial: string[]; onClose: () => void; onApply: (sel: string[]) => void }) {
+  const [sel, setSel] = useState<string[]>(initial)
+  useEffect(() => { if (open) setSel(initial) }, [open]) // eslint-disable-line react-hooks/exhaustive-deps
+  const toggle = (l: string) => setSel(v => (v.includes(l) ? v.filter(x => x !== l) : [...v, l]))
+  return (
+    <Sheet open={open} onClose={onClose}>
+      <div className="row between" style={{ alignItems: 'flex-start' }}>
+        <div>
+          <h3 style={{ margin: 0, textAlign: 'left' }}>What are you into?</h3>
+          <p className="body-m muted mt4" style={{ fontSize: 14, lineHeight: '20px' }}>Pick as many as you like. We'll tailor Home and Explore.</p>
+        </div>
+        <IconButton label="Close" onClick={onClose}><X size={18} /></IconButton>
+      </div>
+      <div className="sheet-scroll mt16" style={{ maxHeight: '46vh' }}>
+        <div className="chips wrap" style={{ gap: 8 }}>
+          {FEED_INTERESTS.map(({ label, Icon }) => {
+            const on = sel.includes(label)
+            return (
+              <motion.button key={label} className={`chip interest ${on ? 'selected' : ''}`} onClick={() => toggle(label)} whileTap={{ scale: 0.94 }} aria-pressed={on} layout transition={{ duration: 0.18, ease: EASE_OUT }} style={{ gap: 6 }}>
+                <Icon size={15} />
+                {label}
+                <AnimatePresence initial={false}>
+                  {on && (
+                    <motion.span initial={{ scale: 0, width: 0 }} animate={{ scale: 1, width: 18 }} exit={{ scale: 0, width: 0 }} transition={{ duration: 0.18 }}
+                      style={{ width: 18, height: 18, borderRadius: '50%', background: 'var(--orange-500)', color: '#fff', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                      <Check size={12} strokeWidth={3} />
+                    </motion.span>
+                  )}
+                </AnimatePresence>
+              </motion.button>
+            )
+          })}
+        </div>
+      </div>
+      <div style={{ borderTop: '1px solid var(--border)', margin: '16px -20px 0', padding: '10px 20px 0' }}>
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.p key={sel.length ? 'n' + sel.length : 'none'} className="caption muted" style={{ textAlign: 'center', marginBottom: 10 }} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: 0.15 }}>
+            {sel.length ? `${sel.length} selected` : 'Pick at least one'}
+          </motion.p>
+        </AnimatePresence>
+        <Button className={sel.length ? '' : 'disabled'} onClick={() => { if (sel.length) onApply(sel) }}>Show my feed</Button>
+      </div>
+    </Sheet>
+  )
+}
+
 
 // ───────────────────────── G02b Filters ─────────────────────────
 export type Filters = { safety: string[]; when: string; dist: number; price: string }

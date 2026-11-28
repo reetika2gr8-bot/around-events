@@ -21,6 +21,8 @@ export type User = {
   city: string
   radius: number
   interests: string[]
+  feedInterests?: string[] // picked in the "What are you into?" sheet
+  feedDismissed?: boolean
 }
 
 export type Draft = {
