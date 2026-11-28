@@ -152,14 +152,13 @@ export function Home() {
         <div className="pad row between" style={{ height: 44 }}>
           <Logo size={24} />
           <div className="row" style={{ gap: 8 }}>
-            <Pressable className="badge glass" style={{ padding: '8px 12px', fontSize: 13, border: '1px solid var(--border)', boxShadow: 'none' }} onClick={() => nav.go('manualLocation')}>
-              <MapPin size={14} color="var(--orange-600)" /> {s.user.city}, Assam <ChevronDown size={14} />
+            <Pressable className="badge glass" style={{ padding: '8px 12px', fontSize: 13, border: '1px solid var(--border)', boxShadow: 'none', whiteSpace: 'nowrap', flexShrink: 0 }} onClick={() => nav.go('manualLocation')} aria-label={`Location: ${s.user.city.split(',')[0]}, Assam`}>
+              <MapPin size={14} color="var(--orange-600)" /> {s.user.city.split(',')[0]}, AS <ChevronDown size={14} />
             </Pressable>
             <motion.button className="icon-btn" style={{ width: 36, height: 36, position: 'relative' }} onClick={() => nav.go('notifications', { audience: 'guest' })} whileTap={{ scale: 0.88 }} aria-label="Notifications">
               <motion.span animate={unread ? { rotate: [0, -14, 12, -8, 6, 0] } : {}} transition={{ duration: 0.8, delay: 0.6, repeat: unread ? 2 : 0, repeatDelay: 3 }} style={{ display: 'inline-flex' }}><Bell size={17} /></motion.span>
               {unread > 0 && <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} style={{ position: 'absolute', top: 6, right: 7, width: 8, height: 8, borderRadius: '50%', background: 'var(--orange-500)', border: '1.5px solid #fff' }} />}
             </motion.button>
-            <button onClick={() => nav.reset('me', {}, 'fade')} aria-label="Profile"><MyAvatar size={36} /></button>
           </div>
         </div>
         <div className="mt16" />
