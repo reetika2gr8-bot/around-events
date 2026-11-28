@@ -12,7 +12,7 @@ const TAB_ROUTES = ['home', 'explore', 'plans', 'me']
 const DARK_ROUTES = ['verify']
 
 function useNative() {
-  const q = '(max-width: 520px), (max-height: 700px)'
+  const q = '(max-width: 520px)'
   const [native, setNative] = useState(() => window.matchMedia(q).matches)
   useEffect(() => {
     const m = window.matchMedia(q)
@@ -21,6 +21,20 @@ function useNative() {
     return () => m.removeEventListener('change', on)
   }, [])
   return native
+}
+
+// On desktop, shrink the 390×844 device frame so it always fits the window height.
+function useFit(native: boolean) {
+  useEffect(() => {
+    const root = document.documentElement
+    const on = () => {
+      const fit = native ? 1 : Math.min(1, (window.innerHeight - 48) / 864, (window.innerWidth - 32) / 410)
+      root.style.setProperty('--fit', String(Math.max(0.5, fit)))
+    }
+    on()
+    window.addEventListener('resize', on)
+    return () => window.removeEventListener('resize', on)
+  }, [native])
 }
 
 function Clock() {
@@ -91,6 +105,7 @@ function Screen({ r }: { r: Route }) {
 function Shell() {
   const { s } = useStore()
   const native = useNative()
+  useFit(native)
   return (
     <div className="stage">
       <aside className="stage-aside">
