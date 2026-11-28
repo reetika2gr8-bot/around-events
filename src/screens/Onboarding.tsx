@@ -246,7 +246,7 @@ export function Profile() {
   const [gender, setGender] = useState(s.user.gender)
   const [photoUrl, setPhotoUrl] = useState<string | null>(() => { try { return localStorage.getItem('around.photo') } catch { return null } })
   const file = useRef<HTMLInputElement>(null)
-  const valid = name.trim().length >= 2
+  const valid = name.trim().length >= 2 && !!photoUrl
 
   const onFile = (f?: File) => {
     if (!f) return
@@ -279,9 +279,9 @@ export function Profile() {
           <input ref={file} type="file" accept="image/*" hidden onChange={e => onFile(e.target.files?.[0])} />
           <div className="row mt16" style={{ gap: 4 }}>
             <Button variant="secondary" size="small" icon={<Camera size={16} />} onClick={() => file.current?.click()}>{photoUrl ? 'Change photo' : 'Add photo'}</Button>
-            <Button variant="ghost" size="small" onClick={() => { if (photoUrl) { setPhotoUrl(null); try { localStorage.removeItem('around.photo') } catch { /* ignore */ } } else nav.go('location') }}><span className="muted">{photoUrl ? 'Remove' : 'Skip photo'}</span></Button>
+            {photoUrl && <Button variant="ghost" size="small" onClick={() => { setPhotoUrl(null); try { localStorage.removeItem('around.photo') } catch { /* ignore */ } }}><span className="muted">Remove</span></Button>}
           </div>
-          <p className="caption faint mt8">Optional · you can add one later</p>
+          <p className="caption faint mt8">Required · helps hosts know who’s coming</p>
         </div>
         <p className="field-label mt20">First name</p>
         <label className={`input ${name ? 'focus' : ''}`}>
