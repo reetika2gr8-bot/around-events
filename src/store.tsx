@@ -15,6 +15,7 @@ export type User = {
   phone: string
   name: string
   gender?: 'Female' | 'Male' | 'Prefer not to say'
+  dob?: string
   photo: boolean
   area: string
   city: string

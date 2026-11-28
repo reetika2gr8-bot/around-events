@@ -246,7 +246,11 @@ export function Profile() {
   const [gender, setGender] = useState(s.user.gender)
   const [photoUrl, setPhotoUrl] = useState<string | null>(() => { try { return localStorage.getItem('around.photo') } catch { return null } })
   const file = useRef<HTMLInputElement>(null)
-  const valid = name.trim().length >= 2 && !!photoUrl
+  const [dob, setDob] = useState(s.user.dob ?? '')
+  const maxDob = (() => { const d = new Date(); d.setFullYear(d.getFullYear() - 18); return d.toISOString().slice(0, 10) })()
+  const dobOk = !dob || (dob <= maxDob && dob >= '1920-01-01')
+  const nameOk = name.trim().length >= 2
+  const valid = nameOk && dobOk
 
   const onFile = (f?: File) => {
     if (!f) return
@@ -281,12 +285,12 @@ export function Profile() {
             <Button variant="secondary" size="small" icon={<Camera size={16} />} onClick={() => file.current?.click()}>{photoUrl ? 'Change photo' : 'Add photo'}</Button>
             {photoUrl && <Button variant="ghost" size="small" onClick={() => { setPhotoUrl(null); try { localStorage.removeItem('around.photo') } catch { /* ignore */ } }}><span className="muted">Remove</span></Button>}
           </div>
-          <p className="caption faint mt8">Required · helps hosts know who’s coming</p>
+          <p className="caption faint mt8">Optional · you can add one later</p>
         </div>
         <p className="field-label mt20">First name</p>
         <label className={`input ${name ? 'focus' : ''}`}>
           <input placeholder="Your first name" value={name} onChange={e => setName(e.target.value.replace(/[^\p{L} '-]/gu, '').slice(0, 24))} autoComplete="given-name" />
-          <AnimatePresence>{valid && <motion.span initial={{ scale: 0, rotate: -45 }} animate={{ scale: 1, rotate: 0 }} exit={{ scale: 0 }} transition={SPRING}><Check size={18} color="var(--success)" /></motion.span>}</AnimatePresence>
+          <AnimatePresence>{nameOk && <motion.span initial={{ scale: 0, rotate: -45 }} animate={{ scale: 1, rotate: 0 }} exit={{ scale: 0 }} transition={SPRING}><Check size={18} color="var(--success)" /></motion.span>}</AnimatePresence>
         </label>
         <p className="helper"><Eye size={14} /> Only your first name is shown to others</p>
         <p className="field-label mt20">Gender</p>
@@ -294,10 +298,15 @@ export function Profile() {
           {(['Female', 'Male', 'Prefer not to say'] as const).map(g => <Chip key={g} on={gender === g} onClick={() => setGender(g)}>{g}</Chip>)}
         </div>
         <p className="helper" style={{ lineHeight: '17px' }}>Only used for women-only and men-only events. Never shown on your profile.</p>
+        <p className="field-label mt20">Birth date</p>
+        <label className={`input ${dob ? 'focus' : ''}`} style={dobOk ? undefined : { borderColor: 'var(--danger)' }}>
+          <input type="date" aria-label="Birth date" value={dob} max={maxDob} min="1920-01-01" onChange={e => setDob(e.target.value)} style={{ color: dob ? undefined : 'var(--text-muted)' }} />
+        </label>
+        <p className="helper" style={{ lineHeight: '17px', color: dobOk ? undefined : 'var(--danger)' }}>{dobOk ? 'You need to be 18 or older to join events. Your birth date is never shown.' : 'You need to be 18 or older to use around.'}</p>
         <div style={{ height: 24 }} />
       </div>
       <Footer>
-        <Button className={valid ? '' : 'disabled'} onClick={() => { if (!valid) return; updateUser({ name: name.trim(), gender, photo: !!photoUrl }); nav.go('location') }}>Continue</Button>
+        <Button className={valid ? '' : 'disabled'} onClick={() => { if (!valid) return; updateUser({ name: name.trim(), gender, dob: dob || undefined, photo: !!photoUrl }); nav.go('location') }}>Continue</Button>
       </Footer>
     </div>
   )
