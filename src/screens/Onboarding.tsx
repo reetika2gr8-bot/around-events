@@ -39,15 +39,26 @@ export function Logo({ size = 26 }: { size?: number }) {
 
 export function HeroCards({ badge, badgeIcon }: { badge: string; badgeIcon?: React.ReactNode }) {
   const cards = [
-    { k: 'sketch', x: -112, r: -8, z: 1, d: 0.1 },
-    { k: 'outdoors', x: 112, r: 8, z: 1, d: 0.16 },
+    { k: 'sketch', x: -92, r: -7, z: 1, d: 0.1 },
+    { k: 'outdoors', x: 92, r: 7, z: 1, d: 0.16 },
     { k: 'games', x: 0, r: 0, z: 2, d: 0 },
   ]
+  // Keep the fanned cards inside the screen on narrow phones: the fan is
+  // ~350px wide, so scale it down when the screen is narrower than 390px.
+  const ref = useRef<HTMLDivElement>(null)
+  const [k, setK] = useState(1)
+  useEffect(() => {
+    const el = ref.current?.parentElement
+    if (!el) return
+    const ro = new ResizeObserver(() => setK(Math.min(1, el.clientWidth / 390)))
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
   return (
-    <>
+    <div ref={ref} style={{ position: 'absolute', inset: 0, transform: `scale(${k})`, transformOrigin: '50% 0' }}>
       {cards.map(c => (
         <motion.div key={c.k}
-          style={{ position: 'absolute', left: '50%', top: c.z === 2 ? 0 : 24, width: c.z === 2 ? 200 : 160, height: c.z === 2 ? 265 : 215, marginLeft: c.z === 2 ? -100 : -80, zIndex: c.z, borderRadius: 24, overflow: 'hidden', boxShadow: '0 18px 40px -12px rgba(23,23,26,.35)', border: '4px solid #fff' }}
+          style={{ position: 'absolute', left: '50%', top: c.z === 2 ? 0 : 24, width: c.z === 2 ? 200 : 140, height: c.z === 2 ? 265 : 196, marginLeft: c.z === 2 ? -100 : -70, zIndex: c.z, borderRadius: 24, overflow: 'hidden', boxShadow: '0 18px 40px -12px rgba(23,23,26,.35)', border: '4px solid #fff' }}
           initial={{ opacity: 0, y: 40, rotate: 0, x: 0, scale: 0.9 }}
           animate={{ opacity: 1, y: [0, -6, 0], rotate: c.r, x: c.x, scale: 1 }}
           transition={{ opacity: { duration: 0.4, delay: c.d }, x: { ...SPRING, delay: 0.2 + c.d }, rotate: { ...SPRING, delay: 0.2 + c.d }, scale: { duration: 0.5, delay: c.d }, y: { duration: 5, repeat: Infinity, ease: 'easeInOut', delay: 1 + c.d * 6 } }}>
@@ -58,7 +69,7 @@ export function HeroCards({ badge, badgeIcon }: { badge: string; badgeIcon?: Rea
         initial={{ opacity: 0, y: 10, x: '-50%' }} animate={{ opacity: 1, y: 0, x: '-50%' }} transition={{ delay: 0.75, ...SPRING }}>
         {badgeIcon ?? <MapPin size={14} color="var(--orange-600)" />} {badge}
       </motion.div>
-    </>
+    </div>
   )
 }
 
