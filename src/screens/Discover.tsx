@@ -184,7 +184,7 @@ export function Home() {
           <h2 className="title-section">Closest to you</h2>
           <button className="text-btn" onClick={() => nav.reset('explore', {}, 'fade')}>See all</button>
         </div>
-        <div className="mt12" style={{ display: 'flex', gap: 14, overflowX: 'auto', padding: '4px 20px 16px', scrollSnapType: 'x mandatory', scrollbarWidth: 'none' }}>
+        <div className="mt12" style={{ display: 'flex', gap: 14, overflowX: 'auto', padding: '4px 20px 16px', scrollSnapType: 'x mandatory', scrollPaddingInline: 20, scrollbarWidth: 'none' }}>
           <AnimatePresence mode="popLayout">
             {nearest.map((e, i) => (
               <motion.div key={e.id} layout initial={{ opacity: 0, x: 30 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, scale: 0.95 }} transition={{ delay: i * 0.05, duration: 0.35, ease: EASE_OUT }} style={{ scrollSnapAlign: 'start' }}>
