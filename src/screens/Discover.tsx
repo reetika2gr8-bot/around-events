@@ -141,7 +141,9 @@ export function Home() {
   const [interest, setInterest] = useState<string | null>(null)
   const unread = s.notifications.filter(n => n.audience === 'guest' && !n.read).length
   const list = s.events.filter(e => e.hostId !== 'me' && e.status !== 'cancelled' && (cat === 'all' || e.category === cat))
-  const nearest = [...list].sort((a, b) => a.distanceKm - b.distanceKm)
+  // Sunday Sketch & Coffee is the featured card and always leads the carousel.
+  const FEATURED = 'sunday-sketch'
+  const nearest = [...list].sort((a, b) => Number(b.id === FEATURED) - Number(a.id === FEATURED) || a.distanceKm - b.distanceKm)
   const forYou = s.events.filter(e => e.hostId !== 'me' && (interest ? matchesInterest(e, interest) : true)).slice(0, 3)
   const [refresh, setRefresh] = useState(0)
 
