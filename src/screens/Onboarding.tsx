@@ -80,6 +80,20 @@ export function PhoneEntry({ mode }: { mode: 'signup' | 'login' }) {
   const [phone, setPhone] = useState(s.user.phone || '')
   const [error, setError] = useState(0)
   const [sending, setSending] = useState(false)
+  // Ready to type as soon as the screen opens — no tap on the field needed.
+  const phoneRef = useRef<HTMLInputElement>(null)
+  useEffect(() => {
+    const t = window.setTimeout(() => phoneRef.current?.focus({ preventScroll: true }), 350)
+    const onKey = (e: KeyboardEvent) => {
+      const el = phoneRef.current
+      if (!el || document.activeElement === el || e.metaKey || e.ctrlKey || e.altKey) return
+      const tag = (e.target as HTMLElement | null)?.tagName
+      if (tag === 'INPUT' || tag === 'TEXTAREA') return
+      if (/^[0-9]$/.test(e.key) || e.key === 'Backspace') el.focus({ preventScroll: true })
+    }
+    window.addEventListener('keydown', onKey, true)
+    return () => { window.clearTimeout(t); window.removeEventListener('keydown', onKey, true) }
+  }, [])
   const digits = phone.replace(/\D/g, '')
   const valid = digits.length === 10 && /^[6-9]/.test(digits)
   const fmt = (d: string) => (d.length > 5 ? `${d.slice(0, 5)} ${d.slice(5, 10)}` : d)
@@ -104,7 +118,7 @@ export function PhoneEntry({ mode }: { mode: 'signup' | 'login' }) {
             <Shake when={error || undefined}>
               <label className={`input ${error ? 'error' : ''}`}>
                 <span className="prefix">+91 <ChevronDown size={14} /></span>
-                <input inputMode="numeric" autoComplete="tel-national" placeholder="98765 43210" value={fmt(digits)} maxLength={11}
+                <input ref={phoneRef} inputMode="numeric" autoComplete="tel-national" placeholder="98765 43210" value={fmt(digits)} maxLength={11}
                   onChange={e => { setPhone(e.target.value.replace(/\D/g, '').slice(0, 10)); setError(0) }}
                   onKeyDown={e => e.key === 'Enter' && submit()} aria-invalid={!!error} />
                 <AnimatePresence>{valid && <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0 }} transition={SPRING}><Check size={18} color="var(--success)" /></motion.span>}</AnimatePresence>
