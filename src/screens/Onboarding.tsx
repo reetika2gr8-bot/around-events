@@ -174,6 +174,23 @@ export function Otp({ mode }: { mode: 'signup' | 'login' }) {
     setCode(next)
     if (next.length === 6) verify(next)
   }
+  // Typing works straight away: focus the hidden field on devices with a real
+  // keyboard (touch devices use the on-screen keypad, so no native keyboard pops
+  // up), and listen for digits/backspace anywhere on the screen as a fallback.
+  const pressRef = useRef(press)
+  pressRef.current = press
+  useEffect(() => {
+    const t = window.setTimeout(() => { if (window.matchMedia('(pointer: fine)').matches) inputRef.current?.focus({ preventScroll: true }) }, 350)
+    const onKey = (e: KeyboardEvent) => {
+      if (e.target === inputRef.current || e.metaKey || e.ctrlKey || e.altKey) return
+      const tag = (e.target as HTMLElement | null)?.tagName
+      if (tag === 'INPUT' || tag === 'TEXTAREA') return
+      if (/^[0-9]$/.test(e.key)) { e.preventDefault(); pressRef.current(e.key) }
+      else if (e.key === 'Backspace') { e.preventDefault(); pressRef.current('⌫') }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => { window.clearTimeout(t); window.removeEventListener('keydown', onKey) }
+  }, [])
   const next = () => {
     if (mode === 'login') { updateUser({ onboarded: true, name: s.user.name || 'Ananya' }); nav.reset('home', {}, 'push') }
     else nav.go('profile')
